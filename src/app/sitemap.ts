@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://nova-ai-hub-ehhx.netlify.app";
+const BASE_URL = "https://nova-ai-hub-sigma.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
