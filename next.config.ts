@@ -3,9 +3,8 @@ import withPWA from "@ducanh2912/next-pwa";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: [
-    "tried-shorts-enters-monetary.trycloudflare.com",
     "localhost:3000",
-    "127.0.0.1:3000"
+    "127.0.0.1:3000",
   ],
   images: {
     unoptimized: true,
