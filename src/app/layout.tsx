@@ -17,7 +17,9 @@ export const metadata: Metadata = {
   description: "NovaAI SaaS & Agent Workspace",
   manifest: "/manifest.webmanifest",
   verification: {
-    google: "pMd7UNs5hVw9fCKbCMD8RYjFWIerGN5veMcv769oa1I",
+    google: [
+      "AUeF-Uo5_N8q50uPzSt_083GHFoCg9zRzmaY8z-YCbU",
+    ],
   },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
