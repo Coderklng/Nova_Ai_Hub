@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://nova-ai-hub-sigma.vercel.app";
+const BASE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
+  "https://nova-ai-hub-sigma.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -9,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/about",
     "/blog",
-    "/carrers",
+    "/careers",
     "/changelog",
     "/community",
     "/contact",
@@ -17,7 +19,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/docs",
     "/enterprise",
     "/models",
-    "/offline",
     "/pricing",
     "/privacy",
     "/Product/agent",
