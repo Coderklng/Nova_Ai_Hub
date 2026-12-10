@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, type Variants } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  type Variants,
+} from "framer-motion";
 import {
   Zap,
   Rocket,
@@ -18,6 +23,16 @@ interface HeroSectionProps {
   onStartFree?: () => void;
   onWatchDemo?: () => void;
 }
+
+type Ripple = {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  alpha: number;
+  speed: number;
+  hue: "amber" | "cyan";
+};
 
 const FLOATING_BADGES = [
   {
@@ -95,14 +110,181 @@ export default function HeroSection({
 }: HeroSectionProps) {
   const [activeAgentState, setActiveAgentState] = useState<string>("Core Active");
 
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ripplesRef = useRef<Ripple[]>([]);
+  const lastSpawnRef = useRef<number>(0);
+
+  // Smooth eye tracking with Framer Motion
+  const rawEyeX = useMotionValue(0);
+  const rawEyeY = useMotionValue(0);
+  const eyeX = useSpring(rawEyeX, { stiffness: 180, damping: 18 });
+  const eyeY = useSpring(rawEyeY, { stiffness: 180, damping: 18 });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const container = sectionRef.current;
+    if (!canvas || !container) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animationFrameId: number;
+
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    const render = () => {
+      const rect = container.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const nextRipples: Ripple[] = [];
+
+      for (const r of ripplesRef.current) {
+        r.radius += r.speed;
+        const progress = r.radius / r.maxRadius;
+        const currentAlpha = Math.max(0, r.alpha * (1 - progress));
+
+        if (progress < 1 && currentAlpha > 0.005) {
+          // Outer water wave ring
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.strokeStyle =
+            r.hue === "amber"
+              ? `rgba(251, 191, 36, ${currentAlpha})`
+              : `rgba(56, 189, 248, ${currentAlpha * 0.85})`;
+          ctx.lineWidth = 1.6 * (1 - progress * 0.5);
+          ctx.stroke();
+
+          // Inner secondary reflection ring
+          if (r.radius > 10) {
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, r.radius * 0.72, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${currentAlpha * 0.28})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          // Subtle water shimmer fill
+          const grad = ctx.createRadialGradient(
+            r.x,
+            r.y,
+            Math.max(0, r.radius * 0.4),
+            r.x,
+            r.y,
+            r.radius
+          );
+          grad.addColorStop(0, "rgba(251, 191, 36, 0)");
+          grad.addColorStop(
+            0.85,
+            r.hue === "amber"
+              ? `rgba(245, 158, 11, ${currentAlpha * 0.06})`
+              : `rgba(56, 189, 248, ${currentAlpha * 0.05})`
+          );
+          grad.addColorStop(1, "rgba(251, 191, 36, 0)");
+
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          nextRipples.push(r);
+        }
+      }
+
+      ripplesRef.current = nextRipples;
+      animationFrameId = requestAnimationFrame(render);
+    };
+
+    animationFrameId = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  const spawnRipple = (
+    clientX: number,
+    clientY: number,
+    burst = false
+  ) => {
+    const container = sectionRef.current;
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    const now = performance.now();
+    if (!burst && now - lastSpawnRef.current < 55) return;
+    lastSpawnRef.current = now;
+
+    if (burst) {
+      ripplesRef.current.push(
+        {
+          x,
+          y,
+          radius: 6,
+          maxRadius: 155,
+          alpha: 0.55,
+          speed: 2.6,
+          hue: "amber",
+        },
+        {
+          x,
+          y,
+          radius: 2,
+          maxRadius: 115,
+          alpha: 0.45,
+          speed: 2.1,
+          hue: "cyan",
+        }
+      );
+    } else {
+      ripplesRef.current.push({
+        x,
+        y,
+        radius: 4,
+        maxRadius: 95,
+        alpha: 0.34,
+        speed: 1.7,
+        hue: ripplesRef.current.length % 3 === 0 ? "cyan" : "amber",
+      });
+    }
+
+    // Move robot eyes subtly toward cursor
+    const centerX = rect.left + rect.width * 0.72;
+    const centerY = rect.top + rect.height * 0.5;
+    const dx = Math.max(-4, Math.min(4, (clientX - centerX) / 90));
+    const dy = Math.max(-3, Math.min(3, (clientY - centerY) / 90));
+    rawEyeX.set(dx);
+    rawEyeY.set(dy);
+  };
+
   return (
     <motion.section
+      ref={sectionRef}
       id="product"
+      onPointerMove={(e) => spawnRipple(e.clientX, e.clientY, false)}
+      onPointerDown={(e) => spawnRipple(e.clientX, e.clientY, true)}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
       className="relative overflow-hidden rounded-3xl border border-zinc-800/80 bg-gradient-to-br from-[#0d0a07] via-[#070b14] to-[#081224] px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14 shadow-2xl"
     >
+      {/* Interactive Water Ripple Canvas */}
+      <canvas
+        ref={canvasRef}
+        className="pointer-events-none absolute inset-0 z-[1] h-full w-full"
+      />
+
       {/* Ambient Background Glows */}
       <motion.div
         animate={{ scale: [1, 1.12, 1], opacity: [0.14, 0.22, 0.14] }}
@@ -148,7 +330,7 @@ export default function HeroSection({
             className="max-w-lg text-sm sm:text-base text-zinc-300/90 leading-relaxed"
           >
             Plan, research, create and execute — with NovaAI, your all-in-one
-            agentic AI assistant.
+            agentic AI assistant. Move your cursor to ripple the core.
           </motion.p>
 
           {/* CTA Buttons */}
@@ -252,17 +434,16 @@ export default function HeroSection({
 
             {/* Robot Head / Visor */}
             <div className="relative flex h-16 w-24 items-center justify-center rounded-2xl border border-amber-400/45 bg-zinc-950/90 shadow-inner">
-              {/* Left & Right Ear Accents */}
               <span className="absolute -left-1.5 h-6 w-1.5 rounded-l bg-amber-400/70" />
               <span className="absolute -right-1.5 h-6 w-1.5 rounded-r bg-amber-400/70" />
 
-              {/* Glowing Eyes with Blink */}
-              <div className="flex items-center gap-3.5">
+              {/* Glowing Eyes with Cursor Tracking + Blink */}
+              <motion.div
+                style={{ x: eyeX, y: eyeY }}
+                className="flex items-center gap-3.5"
+              >
                 <motion.span
-                  animate={{
-                    scaleY: [1, 1, 0.1, 1, 1],
-                    x: [-1, 1.5, 0, -1],
-                  }}
+                  animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
                   transition={{
                     duration: 3.5,
                     repeat: Infinity,
@@ -272,10 +453,7 @@ export default function HeroSection({
                   className="h-3.5 w-3.5 rounded-full bg-amber-300 shadow-[0_0_12px_rgba(252,211,77,0.95)]"
                 />
                 <motion.span
-                  animate={{
-                    scaleY: [1, 1, 0.1, 1, 1],
-                    x: [-1, 1.5, 0, -1],
-                  }}
+                  animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
                   transition={{
                     duration: 3.5,
                     repeat: Infinity,
@@ -284,7 +462,7 @@ export default function HeroSection({
                   }}
                   className="h-3.5 w-3.5 rounded-full bg-amber-300 shadow-[0_0_12px_rgba(252,211,77,0.95)]"
                 />
-              </div>
+              </motion.div>
             </div>
 
             {/* Live Agent Status Label */}
