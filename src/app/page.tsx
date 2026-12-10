@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import Header from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeatureCards";
@@ -47,29 +47,13 @@ export function LeftScrollCard({
 export default function HomePage() {
   const router = useRouter();
   const [darkMode, setDarkMode] = useState(true);
-  const [scrollPercent, setScrollPercent] = useState(0);
 
-  useEffect(() => {
-    const updateScroll = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setScrollPercent(0);
-        return;
-      }
-      const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
-      setScrollPercent(pct);
-    };
-
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("resize", updateScroll);
-    return () => {
-      window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", updateScroll);
-    };
-  }, []);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   const scrollToDemo = () => {
     const demoSection = document.getElementById("demo");
@@ -92,9 +76,9 @@ export default function HomePage() {
           aria-hidden="true"
           className="pointer-events-none fixed top-0 left-0 right-0 z-[999] h-0.5 bg-transparent"
         >
-          <div
-            style={{ width: `${scrollPercent}%` }}
-            className="h-full bg-gradient-to-r from-amber-400 via-amber-500 to-sky-400 transition-[width] duration-200 ease-out"
+          <motion.div
+            style={{ scaleX: smoothProgress, transformOrigin: "0% 50%" }}
+            className="h-full w-full bg-gradient-to-r from-amber-400 via-amber-500 to-sky-400"
           />
         </div>
 
@@ -107,10 +91,9 @@ export default function HomePage() {
 
         <main className="mx-auto max-w-7xl space-y-12 px-4 py-8 md:px-8">
           <motion.div
-            initial={{ opacity: 0, x: -28 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, amount: "some" }}
-            transition={{ duration: 0.8, ease: WEBSITE_EASE }}
+            initial={{ opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.7, ease: WEBSITE_EASE }}
           >
             <HeroSection onStartFree={scrollToDemo} onWatchDemo={scrollToDemo} />
           </motion.div>
