@@ -47,7 +47,7 @@ export default function TestimonialsSection() {
           — Voices from the Community —
         </p>
         <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-          What Our Users Say
+          What Builders Are Saying
         </h2>
       </div>
 
