@@ -13,21 +13,21 @@ interface Testimonial {
 
 const TESTIMONIALS: Testimonial[] = [
   {
-    quote: "The agent orchestration and rapid prototyping capabilities cut our development cycle in half."
+    quote: "The agent orchestration and rapid prototyping capabilities cut our development cycle in half.",
     name: "Senior AI Engineer",
     role: "Core Infrastructure",
     initials: "SA",
     accent: "from-sky-400 to-blue-600",
   },
   {
-    quote: "Scaling AI workflows across our enterprise without manual overhead has been a total game-changer."
+    quote: "Scaling AI workflows across our enterprise without manual overhead has been a total game-changer.",
     name: "Platform Architect",
     role: "DevOps",
     initials: "PA",
     accent: "from-emerald-400 to-teal-600",
   },
   {
-    quote: "The rapid iteration speed has completely transformed how we deliver value."
+    quote: "The rapid iteration speed has completely transformed how we deliver value.",
     name: "Engineering Lead",
     role: "Product Strategy",
     initials: "EL",
