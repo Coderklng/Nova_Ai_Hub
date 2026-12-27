@@ -380,10 +380,6 @@ export default function HeroSection({
                 </div>
               ))}
             </div>
-            <p className="text-xs text-zinc-400">
-              Trusted by <span className="font-semibold text-white">5M+</span>{" "}
-              users worldwide
-            </p>
           </motion.div>
         </motion.div>
 
