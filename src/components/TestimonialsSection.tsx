@@ -10,27 +10,28 @@ interface Testimonial {
   accent: string;
 }
 
+
 const TESTIMONIALS: Testimonial[] = [
   {
-    quote: "NovaAI is insanely powerful! It saves me hours every week.",
-    name: "Rahul Sharma",
-    role: "Developer",
-    initials: "RS",
-    accent: "from-amber-400 to-orange-500",
-  },
-  {
-    quote: "The best AI agent platform I've ever used. Highly recommended!",
-    name: "Priya Verma",
-    role: "Creator",
-    initials: "PV",
+    quote: "The agent orchestration and rapid prototyping capabilities cut our development cycle in half."
+    name: "Senior AI Engineer",
+    role: "Core Infrastructure",
+    initials: "SA",
     accent: "from-sky-400 to-blue-600",
   },
   {
-    quote: "Simple, fast and super useful. A must-have for everyone!",
-    name: "Aman Gupta",
-    role: "Entrepreneur",
-    initials: "AG",
+    quote: "Scaling AI workflows across our enterprise without manual overhead has been a total game-changer."
+    name: "Platform Architect",
+    role: "DevOps",
+    initials: "PA",
     accent: "from-emerald-400 to-teal-600",
+  },
+  {
+    quote: "The rapid iteration speed has completely transformed how we deliver value."
+    name: "Engineering Lead",
+    role: "Product Strategy",
+    initials: "EL",
+    accent: "from-sky-400 to-amber-500",
   },
 ];
 
@@ -43,7 +44,7 @@ export default function TestimonialsSection() {
       {/* Section Heading */}
       <div className="mx-auto max-w-2xl text-center space-y-2">
         <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
-          — Trusted by Millions —
+          — Voices from the Community —
         </p>
         <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
           What Our Users Say
